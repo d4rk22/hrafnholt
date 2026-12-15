@@ -21,12 +21,14 @@ export function normalizeRadarr(input: unknown, instance: RadarrInstance): Panel
     const file = record(movie.movieFile);
     const quality = record(record(file.quality).quality);
     const added = new Date(String(movie.added ?? movie.inCinemas ?? 0));
+    const year = Number(movie.year);
     const id = boundedText(movie.id ?? `${instance.library}-${index}`, 120);
     return {
       id,
       library: instance.library,
       title: boundedText(movie.title ?? "Unknown movie", 160),
-      year: Number.isInteger(Number(movie.year)) ? Number(movie.year) : null,
+      // Radarr reports year 0 for announced movies without a release date.
+      year: Number.isInteger(year) && year > 0 ? year : null,
       addedAt: Number.isNaN(added.getTime()) ? new Date(0).toISOString() : added.toISOString(),
       hasFile: Boolean(movie.hasFile),
       format: boundedText(quality.name ?? "Unknown", 80),
