@@ -3,6 +3,17 @@
 All notable Hrafnholt changes will be recorded here. The project follows
 [Semantic Versioning](https://semver.org/) after its first public release.
 
+## [0.1.18] - 2026-12-14
+
+### Fixed
+
+- Movies panel: announced Radarr movies without a release date (reported as
+  year 0) no longer make the whole panel unavailable.
+
+### Security
+
+- Update transitive glob and minimatch to clear `npm audit` advisories.
+
 ## [0.1.17] - 2026-11-09
 
 ### Added
