@@ -61,7 +61,7 @@ test("fixture mode serves health and the versioned snapshot", async () => {
   assert.match(index.body, /aria-keyshortcuts="Shift\+P"/);
   assert.match(index.body, /id="privacy-mode-announcement"[^>]+aria-live="polite"/);
   assert.match(index.body, /RADARR INSTANCES/);
-  assert.match(index.body, /Recently added movies/);
+  assert.match(index.body, /Recently downloaded movies/);
   assert.doesNotMatch(index.body, /both libraries/i);
   assert.match(index.body, /direct-play-count/);
   assert.doesNotMatch(index.body, /map-home-tag/);

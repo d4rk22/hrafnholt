@@ -33,7 +33,7 @@ scan or requirement to own all of this equipment.
 | Storage capacity | TrueNAS |
 | Service up/down status | Uptime Kuma status page |
 | Container status | Arcane |
-| TV calendar and recently added movies | Sonarr and Radarr |
+| TV calendar and recently downloaded movies | Sonarr and Radarr |
 | Download queues | SABnzbd and qBittorrent |
 | Backup and verification status | Proxmox VE and Proxmox Backup Server |
 | UPS battery and runtime | APC-compatible SNMPv3 UPS |

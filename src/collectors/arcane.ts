@@ -60,7 +60,8 @@ export function createArcaneCollector(
     enabled: apiKey.length > 0,
     schema: arcaneDataSchema,
     collect: async ({ signal }) => {
-      const environmentsResponse = await request(`${baseUrl.replace(/\/$/, "")}/environments?limit=50`, { signal, headers }, allowInsecureTls);
+      // Arcane v3 serves environments under /agents; v2 used /environments.
+      const environmentsResponse = await request(`${baseUrl.replace(/\/$/, "")}/agents?limit=50`, { signal, headers }, allowInsecureTls);
       const environments = await Promise.all(list(environmentsResponse).map(async (value) => {
         const environment = record(value);
         const id = String(environment.id);
@@ -69,7 +70,7 @@ export function createArcaneCollector(
           return normalizeArcaneEnvironment(environment, []);
         }
         try {
-          const containers = await request(`${baseUrl.replace(/\/$/, "")}/environments/${encodeURIComponent(String(environment.id))}/containers?limit=100&includeInternal=false`, { signal, headers }, allowInsecureTls);
+          const containers = await request(`${baseUrl.replace(/\/$/, "")}/agents/${encodeURIComponent(String(environment.id))}/containers?limit=100&includeInternal=false`, { signal, headers }, allowInsecureTls);
           const currentContainers = list(containers);
           lastKnownContainers.set(id, currentContainers);
           return normalizeArcaneEnvironment(environment, currentContainers);

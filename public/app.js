@@ -850,7 +850,7 @@ function renderMovies(panel) {
   setPanelState(".panel--movies", panel);
   const shelf = document.querySelector("#movie-shelf");
   if (!panel.data || panel.data.movies.length === 0) {
-    shelf.innerHTML = panel.data ? '<div class="panel-state"><strong>No recent additions</strong><span>No movies were recently added.</span></div>' : emptyState(panel, "Radarr libraries are unavailable.");
+    shelf.innerHTML = panel.data ? '<div class="panel-state"><strong>No recent downloads</strong><span>No movies were recently downloaded.</span></div>' : emptyState(panel, "Radarr libraries are unavailable.");
     return;
   }
   const backgrounds = ["linear-gradient(155deg,#695f68,#172128 58%,#0a1014)", "linear-gradient(155deg,#6a332d,#251a1c 56%,#0a1014)", "linear-gradient(155deg,#304d55,#17242a 59%,#0a1014)", "linear-gradient(155deg,#34464c,#24272b 56%,#0a1014)"];

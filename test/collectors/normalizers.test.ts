@@ -346,20 +346,21 @@ test("Radarr sorts against source added timestamps without paths", () => {
   assert.doesNotMatch(JSON.stringify(movies), /synthetic\/private/);
 });
 
-test("Radarr keeps undated announced movies without rejecting the panel", async () => {
+test("Radarr lists downloaded movies by file date and tolerates undated ones", async () => {
   const collector = createRadarrCollector(
     [{ id: "demo-films", library: "Demo films", baseUrl: "http://radarr.example", apiKey: "concealed" }],
     async () => [
-      { id: 1, title: "Dated Demo", year: 2030, added: "2030-01-15T01:00:00.000Z", hasFile: true },
-      { id: 2, title: "Undated Demo", year: 0, added: "2030-01-16T01:00:00.000Z", hasFile: false },
-      { id: 3, title: "Missing Year Demo", added: "2030-01-14T01:00:00.000Z", hasFile: false },
+      { id: 1, title: "New Request", year: 2030, added: "2030-01-20T01:00:00.000Z", hasFile: false },
+      { id: 2, title: "Undated Demo", year: 0, added: "2030-01-16T01:00:00.000Z", hasFile: true, movieFile: { dateAdded: "2030-01-17T01:00:00Z" } },
+      { id: 3, title: "Old Request, New Download", year: 2001, added: "2021-01-01T01:00:00.000Z", hasFile: true, movieFile: { dateAdded: "2030-01-19T01:00:00Z" } },
+      { id: 4, title: "Missing Year Demo", added: "2030-01-18T01:00:00.000Z", hasFile: true, movieFile: { dateAdded: "2030-01-15T01:00:00Z" } },
     ],
   );
-  const { movies } = await collector.collect({ signal: new AbortController().signal });
-  assert.deepEqual(movies.map(({ title, year }) => [title, year]), [
-    ["Undated Demo", null],
-    ["Dated Demo", 2030],
-    ["Missing Year Demo", null],
+  const { movies } = await collector.collect({ signal: new AbortController().signal, now: new Date() });
+  assert.deepEqual(movies.map(({ title, year, addedAt }) => [title, year, addedAt]), [
+    ["Old Request, New Download", 2001, "2030-01-19T01:00:00.000Z"],
+    ["Undated Demo", null, "2030-01-17T01:00:00.000Z"],
+    ["Missing Year Demo", null, "2030-01-15T01:00:00.000Z"],
   ]);
 });
 
@@ -727,13 +728,14 @@ test("Arcane collector includes containers returned by standby Edge environments
   const requested: string[] = [];
   const collector = createArcaneCollector("https://arcane.example/api", "concealed", async (url) => {
     requested.push(url);
-    if (url.endsWith("/environments?limit=50")) {
+    if (url.endsWith("/agents?limit=50")) {
       return { data: [{ id: "edge", name: "demo-edge", status: "standby", connected: false }] };
     }
     return { data: [{ name: "demo-edge-agent-1", state: "running", status: "Up" }] };
   });
   const data = await collector.collect({ signal: new AbortController().signal, now: new Date() });
-  assert.equal(requested[1], "https://arcane.example/api/environments/edge/containers?limit=100&includeInternal=false");
+  assert.equal(requested[0], "https://arcane.example/api/agents?limit=50");
+  assert.equal(requested[1], "https://arcane.example/api/agents/edge/containers?limit=100&includeInternal=false");
   assert.equal(data.total, 1);
   assert.equal(data.running, 1);
   assert.equal(data.environments[0]?.connected, true);
@@ -742,7 +744,7 @@ test("Arcane collector includes containers returned by standby Edge environments
 
 test("Arcane collector keeps standby Edge environments healthy when enumeration is deferred", async () => {
   const collector = createArcaneCollector("https://arcane.example/api", "concealed", async (url) => {
-    if (url.endsWith("/environments?limit=50")) {
+    if (url.endsWith("/agents?limit=50")) {
       return { data: [{ id: "edge", name: "demo-edge", status: "standby", connected: false }] };
     }
     throw new Error("Edge agent is between polling check-ins");
@@ -756,7 +758,7 @@ test("Arcane collector keeps standby Edge environments healthy when enumeration 
 test("Arcane collector retains last known containers while a standby Edge Agent is deferred", async () => {
   let environmentReads = 0;
   const collector = createArcaneCollector("https://arcane.example/api", "concealed", async (url) => {
-    if (url.endsWith("/environments?limit=50")) {
+    if (url.endsWith("/agents?limit=50")) {
       environmentReads += 1;
       return {
         data: [{
