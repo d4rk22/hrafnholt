@@ -18,7 +18,7 @@ settings.
 | `qbittorrent` | Torrent queue state | `url` | `username_ref`, `password_ref` | Yes |
 | `sonarr` | Episode calendar and media pipeline state | `url` | `api_key_ref` | Yes |
 | `radarr` | Movie state and bounded poster relay | `url` | `api_key_ref` | Yes |
-| `arcane` | Read-only container environment summary | `url` | `api_key_ref` | No |
+| `arcane` | Read-only container environment summary (Arcane v3 or later) | `url` | `api_key_ref` | No |
 | `proxmox` | Cluster resources and selected storage | `url`, `storage_id`; optional `exclude_nodes`, `node_roles` | `api_token_ref` | No |
 | `truenas` | System identity, aggregate storage capacity, pool scrub/resilver status, and realtime disk IO (websocket `reporting.realtime`) | `url` | `api_key_ref` | No |
 | `backups` | PVE task history and optional PBS protection state | `pve.url`; optional `pbs.url`, `status_files` | `pve.api_token_ref`; optional `pbs.api_token_ref` | No |

@@ -727,13 +727,14 @@ test("Arcane collector includes containers returned by standby Edge environments
   const requested: string[] = [];
   const collector = createArcaneCollector("https://arcane.example/api", "concealed", async (url) => {
     requested.push(url);
-    if (url.endsWith("/environments?limit=50")) {
+    if (url.endsWith("/agents?limit=50")) {
       return { data: [{ id: "edge", name: "demo-edge", status: "standby", connected: false }] };
     }
     return { data: [{ name: "demo-edge-agent-1", state: "running", status: "Up" }] };
   });
   const data = await collector.collect({ signal: new AbortController().signal, now: new Date() });
-  assert.equal(requested[1], "https://arcane.example/api/environments/edge/containers?limit=100&includeInternal=false");
+  assert.equal(requested[0], "https://arcane.example/api/agents?limit=50");
+  assert.equal(requested[1], "https://arcane.example/api/agents/edge/containers?limit=100&includeInternal=false");
   assert.equal(data.total, 1);
   assert.equal(data.running, 1);
   assert.equal(data.environments[0]?.connected, true);
@@ -742,7 +743,7 @@ test("Arcane collector includes containers returned by standby Edge environments
 
 test("Arcane collector keeps standby Edge environments healthy when enumeration is deferred", async () => {
   const collector = createArcaneCollector("https://arcane.example/api", "concealed", async (url) => {
-    if (url.endsWith("/environments?limit=50")) {
+    if (url.endsWith("/agents?limit=50")) {
       return { data: [{ id: "edge", name: "demo-edge", status: "standby", connected: false }] };
     }
     throw new Error("Edge agent is between polling check-ins");
@@ -756,7 +757,7 @@ test("Arcane collector keeps standby Edge environments healthy when enumeration 
 test("Arcane collector retains last known containers while a standby Edge Agent is deferred", async () => {
   let environmentReads = 0;
   const collector = createArcaneCollector("https://arcane.example/api", "concealed", async (url) => {
-    if (url.endsWith("/environments?limit=50")) {
+    if (url.endsWith("/agents?limit=50")) {
       environmentReads += 1;
       return {
         data: [{
