@@ -3,6 +3,13 @@
 All notable Hrafnholt changes will be recorded here. The project follows
 [Semantic Versioning](https://semver.org/) after its first public release.
 
+## [0.1.19] - 2026-12-14
+
+### Changed
+
+- Container panel: read environments from the Arcane v3 API (`/agents`). The
+  `arcane` collector now requires Arcane v3 or later.
+
 ## [0.1.18] - 2026-12-14
 
 ### Fixed
