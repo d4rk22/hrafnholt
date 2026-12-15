@@ -6,7 +6,7 @@ import { createNetdataCollector, deriveUpgradePressure30d, normalizeNetdata, nor
 import { createBackupCollector, pbsIncrementalBytes } from "../../src/collectors/pbs.js";
 import { collectPveBackupJobs, createProxmoxCollector, normalizeCpuModel, normalizeProxmoxNode } from "../../src/collectors/proxmox.js";
 import { isSuccessfulQbittorrentLogin, normalizeQbittorrentQueue, qBittorrentSessionCookie } from "../../src/collectors/qbittorrent.js";
-import { normalizeRadarr } from "../../src/collectors/radarr.js";
+import { createRadarrCollector, normalizeRadarr } from "../../src/collectors/radarr.js";
 import { normalizeSabQueue } from "../../src/collectors/sabnzbd.js";
 import { collectSonarrDate, normalizeSonarr } from "../../src/collectors/sonarr.js";
 import { createTracearrCollector, normalizeTracearr } from "../../src/collectors/tracearr.js";
@@ -344,6 +344,23 @@ test("Radarr sorts against source added timestamps without paths", () => {
   assert.equal(movies[0]?.title, "Demo Movie");
   assert.equal(movies[0]?.posterUrl, "/api/posters/radarr/demo-films/1");
   assert.doesNotMatch(JSON.stringify(movies), /synthetic\/private/);
+});
+
+test("Radarr keeps undated announced movies without rejecting the panel", async () => {
+  const collector = createRadarrCollector(
+    [{ id: "demo-films", library: "Demo films", baseUrl: "http://radarr.example", apiKey: "concealed" }],
+    async () => [
+      { id: 1, title: "Dated Demo", year: 2030, added: "2030-01-15T01:00:00.000Z", hasFile: true },
+      { id: 2, title: "Undated Demo", year: 0, added: "2030-01-16T01:00:00.000Z", hasFile: false },
+      { id: 3, title: "Missing Year Demo", added: "2030-01-14T01:00:00.000Z", hasFile: false },
+    ],
+  );
+  const { movies } = await collector.collect({ signal: new AbortController().signal });
+  assert.deepEqual(movies.map(({ title, year }) => [title, year]), [
+    ["Undated Demo", null],
+    ["Dated Demo", 2030],
+    ["Missing Year Demo", null],
+  ]);
 });
 
 test("energy normalization preserves every synthetic ledger field", () => {
