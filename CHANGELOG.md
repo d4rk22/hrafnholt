@@ -9,6 +9,8 @@ All notable Hrafnholt changes will be recorded here. The project follows
 
 - Container panel: read environments from the Arcane v3 API (`/agents`). The
   `arcane` collector now requires Arcane v3 or later.
+- Movies panel: show recently downloaded movies, ordered by when Radarr
+  imported the file, instead of recently added requests.
 
 ## [0.1.18] - 2026-12-14
 

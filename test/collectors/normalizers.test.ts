@@ -346,20 +346,21 @@ test("Radarr sorts against source added timestamps without paths", () => {
   assert.doesNotMatch(JSON.stringify(movies), /synthetic\/private/);
 });
 
-test("Radarr keeps undated announced movies without rejecting the panel", async () => {
+test("Radarr lists downloaded movies by file date and tolerates undated ones", async () => {
   const collector = createRadarrCollector(
     [{ id: "demo-films", library: "Demo films", baseUrl: "http://radarr.example", apiKey: "concealed" }],
     async () => [
-      { id: 1, title: "Dated Demo", year: 2030, added: "2030-01-15T01:00:00.000Z", hasFile: true },
-      { id: 2, title: "Undated Demo", year: 0, added: "2030-01-16T01:00:00.000Z", hasFile: false },
-      { id: 3, title: "Missing Year Demo", added: "2030-01-14T01:00:00.000Z", hasFile: false },
+      { id: 1, title: "New Request", year: 2030, added: "2030-01-20T01:00:00.000Z", hasFile: false },
+      { id: 2, title: "Undated Demo", year: 0, added: "2030-01-16T01:00:00.000Z", hasFile: true, movieFile: { dateAdded: "2030-01-17T01:00:00Z" } },
+      { id: 3, title: "Old Request, New Download", year: 2001, added: "2021-01-01T01:00:00.000Z", hasFile: true, movieFile: { dateAdded: "2030-01-19T01:00:00Z" } },
+      { id: 4, title: "Missing Year Demo", added: "2030-01-18T01:00:00.000Z", hasFile: true, movieFile: { dateAdded: "2030-01-15T01:00:00Z" } },
     ],
   );
-  const { movies } = await collector.collect({ signal: new AbortController().signal });
-  assert.deepEqual(movies.map(({ title, year }) => [title, year]), [
-    ["Undated Demo", null],
-    ["Dated Demo", 2030],
-    ["Missing Year Demo", null],
+  const { movies } = await collector.collect({ signal: new AbortController().signal, now: new Date() });
+  assert.deepEqual(movies.map(({ title, year, addedAt }) => [title, year, addedAt]), [
+    ["Old Request, New Download", 2001, "2030-01-19T01:00:00.000Z"],
+    ["Undated Demo", null, "2030-01-17T01:00:00.000Z"],
+    ["Missing Year Demo", null, "2030-01-15T01:00:00.000Z"],
   ]);
 });
 

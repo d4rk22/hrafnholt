@@ -16,11 +16,12 @@ function record(value: unknown): UnknownRecord {
 
 export function normalizeRadarr(input: unknown, instance: RadarrInstance): PanelData<"movies">["movies"] {
   if (!Array.isArray(input)) throw new Error(`${instance.library} movie response is malformed`);
-  return input.map((value, index) => {
+  // Only downloaded movies belong here, dated by when their file was imported.
+  return input.filter((value) => Boolean(record(value).hasFile)).map((value, index) => {
     const movie = record(value);
     const file = record(movie.movieFile);
     const quality = record(record(file.quality).quality);
-    const added = new Date(String(movie.added ?? movie.inCinemas ?? 0));
+    const added = new Date(String(file.dateAdded ?? movie.added ?? 0));
     const year = Number(movie.year);
     const id = boundedText(movie.id ?? `${instance.library}-${index}`, 120);
     return {
@@ -41,7 +42,7 @@ export function normalizeRadarr(input: unknown, instance: RadarrInstance): Panel
 
 export function createRadarrCollector(instances: RadarrInstance[], request: JsonRequest = fetchJson): Collector<"movies"> {
   return {
-    name: "Radarr latest additions",
+    name: "Radarr latest downloads",
     panel: "movies",
     source: instances.map(({ library }) => library).join(" + ").slice(0, 120) || "Radarr",
     intervalMs: 60_000,
